@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>E.D.I.T.H. — 4-Channel Diagnostic Logger (MAF / RPM / TPS / Lambda)</title>
+<style>
+  :root {
+    --bg: #070b12; --card: #0f1623; --border: #1e2a3f;
+    --text: #e6eefc; --muted: #7f91b0;
+    --c-rpm: #00e5ff; --c-tps: #f59e0b; --c-maf: #10b981; --c-lam: #e879f9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); padding: 18px; min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header, .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { font-size: 17px; letter-spacing: .04em; }
+  h1 span { color: var(--c-rpm); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, label.btn {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 13px; font-size: 12.5px; font-weight: 600;
+    background: #162236; color: var(--text); display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, label.btn:hover { border-color: var(--c-rpm); }
+  button.primary { background: linear-gradient(135deg, #00b8d4, #0077ff); border-color: transparent; color: #fff; }
+  button.rec { background: #dc2626; border-color: transparent; color: #fff; }
+  .pill { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .pill.live { border-color: #10b981; color: #34d399; background: rgba(16,185,129,.12); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .kpi { background: rgba(5,8,15,.65); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .kpi .lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .kpi .val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi .mm { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  canvas { width: 100%; height: 290px; background: #05080f; border: 1px solid var(--border); border-radius: 10px; display: block; }
+  .table-wrap { max-height: 290px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  thead th { position: sticky; top: 0; background: #131c2e; color: var(--muted); text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  tbody td { padding: 6px 10px; border-bottom: 1px solid rgba(30,42,63,.5); text-align: right; }
+  tbody tr:hover { background: rgba(0,229,255,.06); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span>E.D.I.T.H.</span> 4-Channel Diagnostic Logger</h1>
+      <div class="sub">MAF · RPM · TPS · Lambda / O2 — Live USB Serial (Chrome/Edge) or Load microSD CSV (<code>/log_001.csv</code>)</div>
+    </div>
+    <div class="btns">
+      <span id="status" class="pill">0 rows</span>
+      <button id="btnConnect" class="primary">Connect USB</button>
+      <label class="btn">Load SD CSV<input type="file" id="fileIn" accept=".csv,text/csv" hidden /></label>
+      <button id="btnRec">Pause</button>
+      <button id="btnExport">Export CSV</button>
+      <button id="btnClear">Clear</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl"><span class="dot" style="background:var(--c-rpm)"></span>RPM</div><div class="val" id="k_rpm">—</div><div class="mm" id="m_rpm">min/max —</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot" style="background:var(--c-tps)"></span>TPS (%)</div><div class="val" id="k_tps">—</div><div class="mm" id="m_tps">min/max —</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot" style="background:var(--c-maf)"></span>MAF (g/s)</div><div class="val" id="k_maf">—</div><div class="mm" id="m_maf">min/max —</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot" style="background:var(--c-lam)"></span>LAMBDA (or O2 V)</div><div class="val" id="k_lam">—</div><div class="mm" id="m_lam">min/max —</div></div>
+    <div class="kpi"><div class="lbl">AFR</div><div class="val" id="k_afr">—</div><div class="mm">derived / live</div></div>
+    <div class="kpi"><div class="lbl">ECT (°C)</div><div class="val" id="k_ect">—</div><div class="mm" id="k_spd">SPD — km/h</div></div>
+  </div>
+
+  <div class="card">
+    <canvas id="chart" width="1140" height="290"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (s)</th><th>RPM</th><th>TPS %</th><th>MAF g/s</th>
+            <th>Lambda</th><th>O2 V</th><th>AFR</th><th>ECT °C</th><th>Speed km/h</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const rows = [];
+let recording = true;
+let t0 = null;
+let port = null, reader = null;
+const stats = {
+  rpm: [Infinity, -Infinity], tps: [Infinity, -Infinity],
+  maf: [Infinity, -Infinity], lam: [Infinity, -Infinity]
+};
+
+function num(s) { const v = parseFloat(s); return Number.isFinite(v) ? v : null; }
+function fmt(v, d=1) { return v === null ? '' : v.toFixed(d); }
+
+function addRow(parts) {
+  // parts: [time_ms, rpm, tps, maf, lambda, o2_v, afr, ect, speed]
+  const ms = num(parts[0]);
+  if (ms === null) return;
+  if (t0 === null) t0 = ms;
+  const r = {
+    t: (ms - t0) / 1000,
+    ms, rpm: num(parts[1]), tps: num(parts[2]), maf: num(parts[3]),
+    lambda: num(parts[4]), o2v: num(parts[5]), afr: num(parts[6]),
+    ect: num(parts[7]), spd: num(parts[8])
+  };
+  rows.push(r);
+  if (r.rpm !== null) { stats.rpm[0] = Math.min(stats.rpm[0], r.rpm); stats.rpm[1] = Math.max(stats.rpm[1], r.rpm); }
+  if (r.tps !== null) { stats.tps[0] = Math.min(stats.tps[0], r.tps); stats.tps[1] = Math.max(stats.tps[1], r.tps); }
+  if (r.maf !== null) { stats.maf[0] = Math.min(stats.maf[0], r.maf); stats.maf[1] = Math.max(stats.maf[1], r.maf); }
+  const lval = r.lambda ?? r.o2v;
+  if (lval !== null) { stats.lam[0] = Math.min(stats.lam[0], lval); stats.lam[1] = Math.max(stats.lam[1], lval); }
+  return r;
+}
+
+function updateUI(latest) {
+  document.getElementById('status').textContent = `${rows.length} rows`;
+  if (latest) {
+    document.getElementById('k_rpm').textContent = latest.rpm !== null ? Math.round(latest.rpm) : '—';
+    document.getElementById('k_tps').textContent = latest.tps !== null ? latest.tps.toFixed(1) : '—';
+    document.getElementById('k_maf').textContent = latest.maf !== null ? latest.maf.toFixed(2) : '—';
+    document.getElementById('k_lam').textContent = latest.lambda !== null ? latest.lambda.toFixed(3) : (latest.o2v !== null ? latest.o2v.toFixed(3) + 'V' : '—');
+    document.getElementById('k_afr').textContent = latest.afr !== null ? latest.afr.toFixed(1) : '—';
+    document.getElementById('k_ect').textContent = latest.ect !== null ? latest.ect.toFixed(1) : '—';
+    document.getElementById('k_spd').textContent = `SPD ${latest.spd !== null ? latest.spd.toFixed(0) : '—'} km/h`;
+    if (stats.rpm[0] < Infinity) document.getElementById('m_rpm').textContent = `${Math.round(stats.rpm[0])} / ${Math.round(stats.rpm[1])}`;
+    if (stats.tps[0] < Infinity) document.getElementById('m_tps').textContent = `${stats.tps[0].toFixed(0)} / ${stats.tps[1].toFixed(0)}%`;
+    if (stats.maf[0] < Infinity) document.getElementById('m_maf').textContent = `${stats.maf[0].toFixed(1)} / ${stats.maf[1].toFixed(1)}`;
+    if (stats.lam[0] < Infinity) document.getElementById('m_lam').textContent = `${stats.lam[0].toFixed(2)} / ${stats.lam[1].toFixed(2)}`;
+  }
+  renderTable();
+  drawChart();
+}
+
+function renderTable() {
+  const tb = document.getElementById('tbody');
+  const slice = rows.slice(-120).reverse();
+  tb.innerHTML = slice.map(r => `<tr>
+    <td>${r.t.toFixed(2)}</td><td>${r.rpm!==null?Math.round(r.rpm):''}</td><td>${fmt(r.tps,1)}</td>
+    <td>${fmt(r.maf,2)}</td><td>${fmt(r.lambda,3)}</td><td>${fmt(r.o2v,3)}</td>
+    <td>${fmt(r.afr,2)}</td><td>${fmt(r.ect,1)}</td><td>${fmt(r.spd,1)}</td>
+  </tr>`).join('');
+}
+
+function drawChart() {
+  const c = document.getElementById('chart');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  // grid
+  ctx.strokeStyle = 'rgba(127,145,176,0.14)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const y = H * i / 4;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  const view = rows.slice(-240);
+  if (view.length < 2) {
+    ctx.fillStyle = '#7f91b0'; ctx.font = '14px sans-serif';
+    ctx.fillText('Connect USB or load a /log_001.csv file from microSD to plot MAF, RPM, TPS & Lambda.', 24, H/2);
+    return;
+  }
+  const mafMax = Math.max(40, ...view.map(r => r.maf ?? 0));
+  const series = [
+    { color: '#00e5ff', get: r => r.rpm !== null ? r.rpm / 8000 : null },
+    { color: '#f59e0b', get: r => r.tps !== null ? r.tps / 100 : null },
+    { color: '#10b981', get: r => r.maf !== null ? r.maf / mafMax : null },
+    { color: '#e879f9', get: r => { const v = r.lambda ?? r.o2v; return v !== null ? Math.min(1, Math.max(0, (v - 0.5) / 1.0)) : null; } }
+  ];
+  series.forEach(s => {
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2.2; ctx.beginPath();
+    let started = false;
+    view.forEach((r, i) => {
+      const n = s.get(r);
+      if (n === null) { started = false; return; }
+      const x = (i / (view.length - 1)) * (W - 12) + 6;
+      const y = H - 10 - Math.min(1, Math.max(0, n)) * (H - 22);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+}
+
+document.getElementById('btnRec').onclick = () => {
+  recording = !recording;
+  const b = document.getElementById('btnRec');
+  b.textContent = recording ? 'Pause' : 'Resume';
+  b.classList.toggle('rec', !recording);
+};
+document.getElementById('btnClear').onclick = () => {
+  rows.length = 0; t0 = null;
+  Object.keys(stats).forEach(k => stats[k] = [Infinity, -Infinity]);
+  updateUI(null);
+};
+document.getElementById('btnExport').onclick = () => {
+  const hdr = 'time_ms,rpm,tps_pct,maf_gps,lambda,o2_v,afr,ect_c,speed_kmh\n';
+  const body = rows.map(r => [r.ms, r.rpm??'', r.tps??'', r.maf??'', r.lambda??'', r.o2v??'', r.afr??'', r.ect??'', r.spd??''].join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([hdr + body], { type: 'text/csv' }));
+  a.download = `edith_log_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
+  a.click();
+};
+document.getElementById('fileIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = await f.text();
+  rows.length = 0; t0 = null;
+  Object.keys(stats).forEach(k => stats[k] = [Infinity, -Infinity]);
+  let last = null;
+  txt.split(/\r?\n/).forEach((line, idx) => {
+    if (idx === 0 || !line.trim()) return;
+    last = addRow(line.split(',')) || last;
+  });
+  document.getElementById('status').classList.add('live');
+  updateUI(last);
+};
+document.getElementById('btnConnect').onclick = async () => {
+  if (!('serial' in navigator)) { alert('Use Chrome or Edge for Web Serial.'); return; }
+  if (port) {
+    try { if (reader) await reader.cancel(); await port.close(); } catch (_) {}
+    port = null; reader = null;
+    document.getElementById('btnConnect').textContent = 'Connect USB';
+    document.getElementById('status').classList.remove('live');
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    document.getElementById('btnConnect').textContent = 'Disconnect';
+    document.getElementById('status').classList.add('live');
+    const dec = new TextDecoderStream();
+    port.readable.pipeTo(dec.writable);
+    reader = dec.readable.getReader();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const lines = buf.split('\n'); buf = lines.pop();
+      for (const l of lines) {
+        if (recording && l.startsWith('CSVLOG,')) {
+          const r = addRow(l.slice(7).trim().split(','));
+          if (r) updateUI(r);
+        }
+      }
+    }
+  } catch (err) { alert(err.message); }
+};
+drawChart();
+</script>
+</body>
+</html>
