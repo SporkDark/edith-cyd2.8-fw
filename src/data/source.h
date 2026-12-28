@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // A data source feeds the gauge through bus::publish(). Exactly one is active;
 // it runs in the dedicated data task (see main.cpp), so blocking calls such as

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 ﻿#include "ui/mockup_ui.h"
 #if !defined(EDITH_OPEN_BUILD)
 #include "ui/pixel_skins.h"

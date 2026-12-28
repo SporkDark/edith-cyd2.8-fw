@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // XPT2046 resistive touch on its own bit-banged pins (ESP32-2432S028R: CS 33, CLK 25, DIN 32, DOUT 39).
 // Replaces the TFT_Touch library, keeping its calibration numbers (setCal / RawX / X), but reads

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Bench source: a synthetic full-throttle run through the gears so the rpm bar,
 // the zones and the shift light can be checked with the ECU switched off.

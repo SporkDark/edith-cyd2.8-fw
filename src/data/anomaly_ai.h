@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Lightweight on-device anomaly scoring engine ("TinyML / Smart Anomaly Alert").
 // Zero dynamic allocation, <250 B RAM, computes rolling thermal surge, alternator/battery

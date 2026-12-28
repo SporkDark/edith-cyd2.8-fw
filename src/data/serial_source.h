@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Live values over USB serial — for bench testing with a PC script, or feeding the
 // gauge from another microcontroller / a Raspberry Pi / a CAN logger.

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // The 8 palettes of mockup v3 (F:/CYD/mockup/index.html). RGB888 — convert with rgb565().
 // Names and roles match the mockup exactly, so a screenshot of the firmware and a

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Pure ELM327 reply parsing — no hardware, unit-tested in test/test_native.
 // Replies are expected compacted: upper-case, spaces/CR/LF removed ("410C1AF8").

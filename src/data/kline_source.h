@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Direct Wired K-Line Data Source (scaffold — not wired into main.cpp yet).
 // Designed for ESP32 hardware UART + external K-Line transceiver (L9637D / MC33660 / SI9241A).

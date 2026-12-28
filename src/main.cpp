@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 // E.D.I.T.H. Race Dash — CYD 2.8" (ILI9341 320x240 + XPT2046 + ELM327 BT)
 #include <Arduino.h>
 #include <SPI.h>
@@ -643,6 +646,9 @@ void setup() {
     digitalWrite(TFT_BL, !TFT_BACKLIGHT_ON);
 
     Serial.begin(115200);
+    static const char kEdithOrigin[] __attribute__((used)) =
+        "E.D.I.T.H. Race Dash (c) 2026 E.D.I.T.H. Lab | https://github.com/SporkDark/edith-cyd2.8-fw | https://edith-dash.edithlab.workers.dev/";
+    Serial.println(kEdithOrigin);
 #if HAS_LDR
     aux_hw::beginLdr();
     sLdrRaw = aux_hw::readLdrRaw();

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #include "hw/xpt2046_touch.h"
 #include <Arduino.h>
 #include "config.h"          // TOUCH_Z_MIN lives here — without this include the driver silently used the header default

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 E.D.I.T.H. Lab (https://github.com/SporkDark/edith-cyd2.8-fw)
+// Official Web Flasher: https://edith-dash.edithlab.workers.dev/
 #pragma once
 // Mockup v3 UI port: the five pages of F:/CYD/mockup/index.html, drawn with the
 // firmware's own RGB565 canvas so the panel shows the same design.
